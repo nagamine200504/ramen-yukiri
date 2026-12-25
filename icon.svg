@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#7c1d12"/>
+  <circle cx="256" cy="218" r="142" fill="#f7ead2"/>
+  <circle cx="256" cy="218" r="112" fill="#8a4318"/>
+  <g fill="none" stroke="#f6c453" stroke-width="17" stroke-linecap="round">
+    <path d="M166 196c34-42 62 28 94-12s58 30 88-8"/>
+    <path d="M158 238c38-38 66 30 100-8s58 28 94-6"/>
+    <path d="M190 276c28-30 52 20 78-6s48 18 68-4"/>
+  </g>
+  <g fill="#69bd52">
+    <circle cx="190" cy="176" r="15"/><circle cx="326" cy="190" r="13"/>
+    <circle cx="276" cy="282" r="14"/><circle cx="164" cy="252" r="11"/>
+  </g>
+  <path d="M116 330h280c-18 70-70 108-140 108S134 400 116 330Z" fill="#c93b2a"/>
+  <path d="M104 330h304" stroke="#ffe9bd" stroke-width="18" stroke-linecap="round"/>
+  <text x="256" y="106" text-anchor="middle" font-family="sans-serif" font-size="58" font-weight="900" fill="#ffe9bd">湯切り</text>
+</svg>

@@ -1,0 +1,1 @@
+{"background_color":"#2a120b","description":"上下にフリックして、ひたすらラーメンの湯切りをするだけのゲーム。","display":"standalone","icons":[{"purpose":"any maskable","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"name":"ひたすら湯切り","scope":"./","short_name":"湯切り","start_url":"./","theme_color":"#7c1d12"}
