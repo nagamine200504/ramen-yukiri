@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>ひたすら湯切り | ラーメン湯切りゲーム</title>
-  <meta name="description" content="上下にフリックして、ひたすらラーメンの湯切りをするだけのブラウザゲーム。指を離しても勢いで湯切りが続きます。">
+  <meta name="description" content="上下にフリックして、ひたすらラーメンの湯切りをするだけのブラウザゲーム。湯切った杯数の累計ランキング付き。">
   <meta name="theme-color" content="#7c1d12">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ひたすら湯切り">
-  <meta property="og:description" content="上下にフリックして、ひたすらラーメンの湯切りをするだけのゲーム。">
+  <meta property="og:description" content="上下にフリックして、ひたすらラーメンの湯切りをするだけのゲーム。累計ランキング付き。">
   <meta property="og:url" content="https://ramen-yukiri.pages.dev/">
   <meta property="og:image" content="https://ramen-yukiri.pages.dev/icon.svg">
   <meta name="twitter:card" content="summary">
@@ -135,13 +135,81 @@
       background: linear-gradient(90deg, #54c8ff, #b8f1ff);
       transition: width .12s linear;
     }
+
+    .counter {
+      margin: 10px auto 0;
+      width: fit-content;
+      max-width: 100%;
+      padding: 7px 13px;
+      border: 1px solid rgba(255, 238, 198, .55);
+      border-radius: 999px;
+      background: rgba(42, 18, 11, .62);
+      color: #fff3d6;
+      font-size: 14px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .counter strong { color: #ffd166; font-size: 17px; }
+    .rankingBackdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(20, 8, 4, .68);
+      backdrop-filter: blur(3px);
+    }
+    .rankingBackdrop[hidden] { display: none; }
+    .rankingPanel {
+      width: min(430px, 100%);
+      max-height: min(720px, calc(100dvh - 36px));
+      overflow: auto;
+      padding: 22px;
+      border: 2px solid rgba(255, 224, 160, .8);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fff8ec, #ffe7bd);
+      color: #571b0e;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    .rankingPanel h2 { margin: 0; font-size: 28px; letter-spacing: .04em; }
+    .rankingSummary { margin: 8px 0 16px; font-weight: 800; color: #8a4a20; }
+    .nameRow { display: flex; gap: 8px; margin-bottom: 16px; }
+    .nameRow input {
+      min-width: 0;
+      flex: 1;
+      border: 2px solid #d99a55;
+      border-radius: 999px;
+      padding: 11px 14px;
+      background: #fffdf7;
+      color: #571b0e;
+      font: inherit;
+      font-weight: 800;
+    }
+    .nameRow button, .rankingClose { background: #8f1f16; color: #fff8ec; box-shadow: none; }
+    .rankingList { margin: 0; padding: 0; list-style: none; }
+    .rankingList li {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 8px;
+      border-top: 1px solid rgba(138, 74, 32, .22);
+      font-weight: 850;
+    }
+    .rankingList li.me { border-radius: 12px; background: rgba(255, 209, 102, .45); }
+    .rankingList .rank { color: #a12a1a; }
+    .rankingList .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rankingEmpty { padding: 18px 4px; text-align: center; font-weight: 800; color: #8a4a20; }
+    .rankingClose { width: 100%; margin-top: 16px; }
     .controls {
       position: absolute;
       left: 50%;
       bottom: calc(18px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       width: min(520px, calc(100vw - 24px));
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, auto);
       justify-content: center;
       gap: 10px;
       z-index: 3;
@@ -180,6 +248,11 @@
       white-space: nowrap;
     }
     #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 560px) {
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls button, .controls .share { text-align: center; padding-inline: 10px; }
+      #toast { bottom: calc(138px + env(safe-area-inset-bottom)); }
+    }
     @media (max-height: 680px) {
       .noren { height: 70px; }
       .lantern { top: 80px; transform: scale(.82); }
@@ -203,13 +276,29 @@
         <div class="meterLabel"><span>水気</span><span id="waterText">100%</span></div>
         <div class="meter"><div id="waterBar"></div></div>
       </div>
+      <div class="counter" aria-live="polite">自分 <strong id="myCount">0杯</strong> ／ みんな <strong id="totalCount">0杯</strong></div>
     </section>
     <div id="toast">タップで止まる</div>
     <nav class="controls">
       <button id="newNoodles" type="button">新しい麺</button>
       <button id="sound" type="button" aria-pressed="true">音 ON</button>
+      <button id="rankingButton" type="button">ランキング</button>
       <a class="share" href="https://twitter.com/intent/tweet?text=%E3%81%B2%E3%81%9F%E3%81%99%E3%82%89%E6%B9%AF%E5%88%87%E3%82%8A%E3%81%99%E3%82%8B%E3%81%A0%E3%81%91%E3%81%AE%E3%82%B2%E3%83%BC%E3%83%A0&url=https%3A%2F%2Framen-yukiri.pages.dev%2F&hashtags=%E6%B9%AF%E5%88%87%E3%82%8A%E3%82%B2%E3%83%BC%E3%83%A0" target="_blank" rel="noopener">Xでシェア</a>
     </nav>
+
+    <div id="rankingBackdrop" class="rankingBackdrop" hidden>
+      <section class="rankingPanel" role="dialog" aria-modal="true" aria-labelledby="rankingTitle">
+        <h2 id="rankingTitle">湯切り累計ランキング</h2>
+        <p id="rankingSummary" class="rankingSummary">読み込み中…</p>
+        <div class="nameRow">
+          <input id="playerName" type="text" maxlength="12" autocomplete="nickname" aria-label="ランキング名">
+          <button id="saveName" type="button">名前を保存</button>
+        </div>
+        <ol id="rankingList" class="rankingList"></ol>
+        <div id="rankingEmpty" class="rankingEmpty" hidden>まだ誰も湯切っていません。最初の1杯をどうぞ。</div>
+        <button id="rankingClose" class="rankingClose" type="button">閉じる</button>
+      </section>
+    </div>
   </main>
 
   <script>
@@ -221,6 +310,13 @@
       const waterText = document.getElementById('waterText');
       const toast = document.getElementById('toast');
       const soundButton = document.getElementById('sound');
+      const myCountElement = document.getElementById('myCount');
+      const totalCountElement = document.getElementById('totalCount');
+      const rankingBackdrop = document.getElementById('rankingBackdrop');
+      const rankingSummary = document.getElementById('rankingSummary');
+      const rankingList = document.getElementById('rankingList');
+      const rankingEmpty = document.getElementById('rankingEmpty');
+      const playerNameInput = document.getElementById('playerName');
 
       let W = 0, H = 0, DPR = 1;
       let last = performance.now();
@@ -232,6 +328,200 @@
       let water = 100, refillTimer = 0, dropTimer = 0, shownToast = false;
       let soundOn = true, audio = null, lastSplashAt = 0, lastDirection = 0;
       const droplets = [], steam = [], popups = [];
+
+
+      const storage = {
+        get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+        set(key, value) { try { localStorage.setItem(key, value); } catch {} },
+      };
+      function makeId() {
+        if (crypto.randomUUID) return crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+          const random = Math.floor(Math.random() * 16);
+          const value = char === 'x' ? random : (random & 0x3) | 0x8;
+          return value.toString(16);
+        });
+      }
+      let playerId = storage.get('ramenYukiriPlayerId');
+      if (!playerId) {
+        playerId = makeId();
+        storage.set('ramenYukiriPlayerId', playerId);
+      }
+      let playerName = storage.get('ramenYukiriPlayerName')
+        || `名無しの湯切り職人${Math.floor(1000 + Math.random() * 9000)}`;
+      storage.set('ramenYukiriPlayerName', playerName);
+      playerNameInput.value = playerName;
+
+      let myCount = Number(storage.get('ramenYukiriMyCount') || 0);
+      let totalCount = Number(storage.get('ramenYukiriTotalCount') || 0);
+      let pendingCompletions = [];
+      try {
+        pendingCompletions = JSON.parse(storage.get('ramenYukiriPendingCompletions') || '[]');
+        if (!Array.isArray(pendingCompletions)) pendingCompletions = [];
+      } catch { pendingCompletions = []; }
+      let leaderboard = [];
+      let myRank = null;
+      let flushingCompletions = false;
+
+      function saveRankingState() {
+        storage.set('ramenYukiriPlayerName', playerName);
+        storage.set('ramenYukiriMyCount', String(myCount));
+        storage.set('ramenYukiriTotalCount', String(totalCount));
+        storage.set('ramenYukiriPendingCompletions', JSON.stringify(pendingCompletions));
+      }
+      function renderCounter() {
+        myCountElement.textContent = `${myCount.toLocaleString('ja-JP')}杯`;
+        totalCountElement.textContent = `${totalCount.toLocaleString('ja-JP')}杯`;
+      }
+      function renderRanking() {
+        rankingSummary.textContent = myRank
+          ? `あなたは現在 ${myRank}位 ／ ${myCount.toLocaleString('ja-JP')}杯`
+          : `あなたは ${myCount.toLocaleString('ja-JP')}杯`;
+        rankingList.replaceChildren();
+        leaderboard.forEach((entry) => {
+          const item = document.createElement('li');
+          if (entry.isMe) item.className = 'me';
+          const rank = document.createElement('span');
+          rank.className = 'rank';
+          rank.textContent = `${entry.rank}位`;
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = entry.name;
+          const count = document.createElement('span');
+          count.textContent = `${Number(entry.count).toLocaleString('ja-JP')}杯`;
+          item.append(rank, name, count);
+          rankingList.append(item);
+        });
+        rankingEmpty.hidden = leaderboard.length > 0;
+      }
+      function applyRanking(data) {
+        if (!data) return;
+        leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : leaderboard;
+        const pending = pendingCompletions.length;
+        if (data.me) {
+          myCount = Math.max(myCount, Number(data.me.count || 0) + pending);
+          myRank = data.me.rank;
+          if (data.me.name && document.activeElement !== playerNameInput) {
+            playerName = data.me.name;
+            playerNameInput.value = playerName;
+          }
+        }
+        totalCount = Math.max(totalCount, Number(data.totalCups || 0) + pending);
+        saveRankingState();
+        renderCounter();
+        renderRanking();
+      }
+      async function rankingRequest(options = {}) {
+        const response = await fetch('/api/ranking', {
+          cache: 'no-store',
+          ...options,
+          headers: { 'content-type': 'application/json', ...(options.headers || {}) },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(data.error || 'ranking_request_failed');
+          error.data = data;
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      }
+      async function loadRanking() {
+        try {
+          const response = await fetch(`/api/ranking?playerId=${encodeURIComponent(playerId)}`, { cache: 'no-store' });
+          if (!response.ok) throw new Error('ranking_load_failed');
+          applyRanking(await response.json());
+        } catch {
+          rankingSummary.textContent = 'ランキングを読み込めませんでした';
+        }
+      }
+      async function registerPlayer() {
+        const data = await rankingRequest({
+          method: 'POST',
+          body: JSON.stringify({ playerId, name: playerName, action: 'register' }),
+        });
+        applyRanking(data);
+        return data;
+      }
+      async function flushCompletions() {
+        if (flushingCompletions) return;
+        flushingCompletions = true;
+        try {
+          while (pendingCompletions.length > 0) {
+            const completionId = pendingCompletions[0];
+            try {
+              const data = await rankingRequest({
+                method: 'POST',
+                body: JSON.stringify({
+                  playerId,
+                  name: playerName,
+                  action: 'complete',
+                  completionId,
+                }),
+              });
+              pendingCompletions.shift();
+              saveRankingState();
+              applyRanking(data);
+            } catch (error) {
+              if (error.status === 429) {
+                applyRanking(error.data);
+                await new Promise((resolve) => setTimeout(resolve, Number(error.data?.retryAfterMs || 3000) + 150));
+                continue;
+              }
+              break;
+            }
+          }
+        } finally {
+          flushingCompletions = false;
+        }
+      }
+      function recordCompletion() {
+        pendingCompletions.push(makeId());
+        myCount += 1;
+        totalCount += 1;
+        saveRankingState();
+        renderCounter();
+        renderRanking();
+        popups.push({
+          text: `1杯完了！ 累計${myCount.toLocaleString('ja-JP')}杯`,
+          x: W / 2,
+          y: H * 0.34,
+          life: 1.25,
+          size: 30,
+        });
+        flushCompletions();
+      }
+      document.getElementById('rankingButton').addEventListener('click', async () => {
+        rankingBackdrop.hidden = false;
+        renderRanking();
+        await loadRanking();
+      });
+      document.getElementById('rankingClose').addEventListener('click', () => {
+        rankingBackdrop.hidden = true;
+      });
+      rankingBackdrop.addEventListener('pointerdown', (event) => {
+        if (event.target === rankingBackdrop) rankingBackdrop.hidden = true;
+      });
+      document.getElementById('saveName').addEventListener('click', async () => {
+        const nextName = Array.from(playerNameInput.value.replace(/\s+/g, ' ').trim()).slice(0, 12).join('');
+        playerName = nextName || playerName;
+        playerNameInput.value = playerName;
+        saveRankingState();
+        try {
+          await registerPlayer();
+          rankingSummary.textContent = `名前を保存しました ／ ${myCount.toLocaleString('ja-JP')}杯`;
+        } catch {
+          rankingSummary.textContent = '名前は端末に保存しました。通信できたら反映されます';
+        }
+      });
+      window.addEventListener('online', flushCompletions);
+      renderCounter();
+      renderRanking();
+      (async () => {
+        try { await registerPlayer(); } catch {}
+        await loadRanking();
+        flushCompletions();
+      })();
 
       function resize() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -301,7 +591,7 @@
       function stopAuto() { autoAmp = 0; }
 
       stage.addEventListener('pointerdown', (event) => {
-        if (event.target.closest('button, a')) return;
+        if (event.target.closest('button, a, input, .rankingPanel')) return;
         ensureAudio();
         dragging = true;
         stopAuto();
@@ -336,6 +626,7 @@
       stage.addEventListener('pointercancel', endDrag);
 
       window.addEventListener('keydown', (event) => {
+        if (event.target.closest?.('input')) return;
         if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
         event.preventDefault();
         ensureAudio();
@@ -476,7 +767,10 @@
 
         if (water > 0 && intensity > 260) {
           water = Math.max(0, water - (intensity - 220) * dt * .012);
-          if (water === 0) refillTimer = 1.15;
+          if (water === 0) {
+            refillTimer = 1.15;
+            recordCompletion();
+          }
         }
         if (refillTimer > 0) {
           refillTimer -= dt;
