@@ -1,4 +1,4 @@
-const CACHE = 'ramen-yukiri-v2';
+const CACHE = 'ramen-yukiri-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

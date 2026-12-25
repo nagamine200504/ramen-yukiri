@@ -399,14 +399,14 @@
         leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : leaderboard;
         const pending = pendingCompletions.length;
         if (data.me) {
-          myCount = Math.max(myCount, Number(data.me.count || 0) + pending);
+          myCount = Number(data.me.count || 0) + pending;
           myRank = data.me.rank;
           if (data.me.name && document.activeElement !== playerNameInput) {
             playerName = data.me.name;
             playerNameInput.value = playerName;
           }
         }
-        totalCount = Math.max(totalCount, Number(data.totalCups || 0) + pending);
+        totalCount = Number(data.totalCups || 0) + pending;
         saveRankingState();
         renderCounter();
         renderRanking();
