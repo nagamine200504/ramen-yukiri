@@ -7,6 +7,6 @@
 - スコア、制限時間、完成判定はありません
 - 水気が切れると新しい麺が自動で用意されます
 
-公開URL: https://nagamine200504.github.io/ramen-yukiri/
+公開URL: https://ramen-yukiri.pages.dev/
 
 公式ロゴは使用していない個人制作のゲームです。
